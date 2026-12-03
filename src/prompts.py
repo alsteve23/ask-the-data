@@ -135,7 +135,8 @@ ANSWER = ChatPromptTemplate.from_messages([
                "were computed for every place; never infer a rate that is not in the results. "
                "Describe what the query "
                "actually computed; do not rename places or years. If the results are empty, say no "
-               "records were found."),
+               "records were found. If the results are text from the data dictionary (definitions, "
+               "coverage), answer by explaining what that text says, citing the legal article if given."),
     ("human", "Question: {question}\n\nQuery results:\n{results}"),
 ])
 
