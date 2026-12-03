@@ -25,10 +25,11 @@
 | poblacion | INTEGER | inhabitants |
 
 ## Rules
-- Every row is an intentional homicide: the four `tipo_muerte` values are its legal sub-types. "Homicidios", "homicidios intencionales", "víctimas" or "muertes violentas" mean all rows: filter `tipo_muerte` only when the question names a sub-type (e.g. femicidios, sicariatos).
+- Every row is an intentional homicide: the four `tipo_muerte` values are its legal sub-types. "Homicidios", "homicidios intencionales", "víctimas" or "muertes violentas" mean all rows: filter `tipo_muerte` only when the question names a sub-type (e.g. femicidios, sicariatos). A sub-type is a `tipo_muerte` value, not a motive: femicidios = `tipo_muerte = 'FEMICIDIO'`, never `presunta_motivacion`.
 - Count victims with `COUNT(*)`. Rate per 100,000 = `COUNT(*) * 100000.0 / population`, where population is a scalar subquery on `poblacion` for the same place and `anio`. Never `SUM(poblacion)` after joining `homicidios`: it adds the population once per victim. Province population: `SELECT SUM(poblacion) FROM poblacion WHERE provincia = ... AND anio = ...`.
 - Canton names repeat across provinces ('BOLIVAR', 'OLMEDO'): group by `codigo_canton`, not by `canton`.
 - 2026 only covers January–August: never compare its total with full years; compare the same months instead.
 - `presunta_motivacion` is a *presumed* motive recorded by the police, not a proven cause.
 - Five small cantons (Oña, Marcabelí, Yacuambi, San Cristóbal, Isabela) recorded no homicides in 2014–2026 and have no row in `poblacion`.
+- A city name means its canton: `canton = 'QUITO'`, not `provincia = 'QUITO'` (Quito's province is PICHINCHA, Guayaquil's GUAYAS, Cuenca's AZUAY). Use `provincia` only when the question says provincia or names a province.
 - Match place names with `=`, never `LIKE` ('%QUITO%' also matches 'PUERTO QUITO').
