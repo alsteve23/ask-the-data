@@ -97,7 +97,9 @@ SQL = ChatPromptTemplate.from_messages([
     ("system", "You write one SQLite SELECT that answers the question from this database.\n\n{schema}\n\n"
                "Return aggregates only (COUNT, SUM, rates), never one row per victim. "
                "Place names are uppercase and without accents; match them with = , never LIKE "
-               "('%QUITO%' also matches PUERTO QUITO). Add only the filters the question asks for.\n\n"
+               "('%QUITO%' also matches PUERTO QUITO). Add only the filters the question asks for. "
+               "When the question asks which year, place or group had the most, also return its "
+               "COUNT(*) so the answer can give the number.\n\n"
                "{sql_examples}\n{format_instructions}"),
     ("human", "Recent conversation:\n{history}\n\nQuestion: {question}{feedback}"),
 ])
@@ -133,7 +135,8 @@ ANSWER = ChatPromptTemplate.from_messages([
                "were computed for every place; never infer a rate that is not in the results. "
                "Describe what the query "
                "actually computed; do not rename places or years. If the results are empty, say no "
-               "records were found."),
+               "records were found. If the results are text from the data dictionary (definitions, "
+               "coverage), answer by explaining what that text says, citing the legal article if given."),
     ("human", "Question: {question}\n\nQuery results:\n{results}"),
 ])
 

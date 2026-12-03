@@ -68,11 +68,16 @@ def should_retry(state: State) -> bool:
     return bool(state["problem"]) and state["repair"] and state["attempts"] <= MAX_REPAIRS
 
 
+def is_empty(rows: list) -> bool:
+    """No rows, or the single all-zero row an aggregate returns (COUNT(*) never returns 0 rows)."""
+    return not rows or (len(rows) == 1 and all(v in (0, None) for v in rows[0].values()))
+
+
 def execute_sql(state: State) -> dict:
     out = run_sql.invoke(state["sql"])
-    # Option B: zero rows also triggers a repair (a wrong place name returns 0, not an error).
-    problem = out["error"] or (None if out["rows"] else
-                               "it returned no rows; check place names (uppercase, no accents) and filters")
+    # Option B: an empty result also triggers a repair (a wrong place name returns 0, not an error).
+    problem = out["error"] or ("it returned no rows or only zeros; check place names (uppercase, no accents), "
+                               "canton vs provincia, and filters" if is_empty(out["rows"]) else None)
     update = {"problem": problem, "attempts": state["attempts"] + 1}
     if not should_retry({**state, **update}):  # final result for this query, good or not
         update["results"] = [{"sql": state["sql"], "rows": [{"error": out["error"]}] if out["error"] else out["rows"]}]
