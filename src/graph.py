@@ -149,6 +149,14 @@ class CountLLMCalls(BaseCallbackHandler):
         self.n += 1
 
 
+def initial_state(question: str, router_prompt: str = "few", sql_options: str = "deterministic",
+                  repair: bool = True, seed: int = 0) -> dict:
+    """Input of one turn: resets the per-turn fields; `turns` (memory) comes from the checkpointer."""
+    return {"question": question, "route": None, "sql": None, "problem": None, "attempts": 0,
+            "results": None, "answer": None, "router_mode": router_prompt,
+            "sql_options": sql_options, "repair": repair, "seed": seed}
+
+
 def ask(question: str, thread_id: str, mode: str = "graph", router_prompt: str = "few",
         sql_options: str = "deterministic", repair: bool = True, seed: int = 0) -> dict:
     """Contract with eval/: see PLAN.md."""
@@ -157,9 +165,7 @@ def ask(question: str, thread_id: str, mode: str = "graph", router_prompt: str =
     if mode == "chain":
         out = simple_chain(seed, SQL_CONFIGS[sql_options]).invoke({"question": question}, cfg)
     else:
-        s = GRAPH.invoke({"question": question, "route": None, "sql": None, "problem": None, "attempts": 0,
-                          "results": None, "answer": None, "router_mode": router_prompt,
-                          "sql_options": sql_options, "repair": repair, "seed": seed}, cfg)
+        s = GRAPH.invoke(initial_state(question, router_prompt, sql_options, repair, seed), cfg)
         rows = [row for r in s["results"] for row in (r["rows"] if isinstance(r["rows"], list) else [])]
         out = {"answer": s["answer"], "sql": [r["sql"] for r in s["results"]], "route": s["route"], "rows": rows}
     return out | {"llm_calls": counter.n, "latency_s": round(time.perf_counter() - t0, 2)}
