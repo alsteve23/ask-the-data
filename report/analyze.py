@@ -1,11 +1,12 @@
-"""Metrics that eval/run_eval.py does not compute, from its CSVs (eval/resultados_e*.csv).
+﻿"""Metrics that eval/run_eval.py does not compute, from its CSVs (eval/resultados_e*.csv).
 
-Usage: python report/analyze.py
+Usage: python report/analyze.py [results dir, default eval/baseline]
   E1: consistency across the 3 seeds and % of valid SQL
   E2: routing confusion matrix
   E3: questions where the repair loop ran (graph)
 """
 import sqlite3
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -68,8 +69,9 @@ def e3(df: pd.DataFrame) -> pd.DataFrame:
 
 if __name__ == "__main__":
     pd.set_option("display.width", 140)
+    folder = ROOT / (sys.argv[1] if len(sys.argv) > 1 else "eval/baseline")
     for name, fn in [("e1", e1), ("e2", e2), ("e3", e3)]:
-        path = EVAL / f"resultados_{name}.csv"
+        path = folder / f"resultados_{name}.csv"
         if not path.exists():
             print(f"{path.name}: missing")
             continue
