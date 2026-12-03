@@ -25,8 +25,9 @@
 | poblacion | INTEGER | inhabitants |
 
 ## Rules
-- Count victims with `COUNT(*)`. Rate per 100,000 = `COUNT(*) * 100000.0 / poblacion`, joining on `codigo_canton` AND `anio`. Province rate: sum `poblacion` over the province's cantons first.
+- Count victims with `COUNT(*)`. Rate per 100,000 = `COUNT(*) * 100000.0 / population`, where population is a scalar subquery on `poblacion` for the same place and `anio`. Never `SUM(poblacion)` after joining `homicidios`: it adds the population once per victim. Province population: `SELECT SUM(poblacion) FROM poblacion WHERE provincia = ... AND anio = ...`.
 - Canton names repeat across provinces ('BOLIVAR', 'OLMEDO'): group by `codigo_canton`, not by `canton`.
 - 2026 only covers January–August: never compare its total with full years; compare the same months instead.
 - `presunta_motivacion` is a *presumed* motive recorded by the police, not a proven cause.
 - Five small cantons (Oña, Marcabelí, Yacuambi, San Cristóbal, Isabela) recorded no homicides in 2014–2026 and have no row in `poblacion`.
+- Match place names with `=`, never `LIKE` ('%QUITO%' also matches 'PUERTO QUITO').
