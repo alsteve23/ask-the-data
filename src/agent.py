@@ -1,5 +1,9 @@
 """Entry point for eval/ (contract agreed with Felipe). The agent itself lives in graph.py."""
-import graph
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # works as `src.agent` or `agent`
+import graph  # noqa: E402
 
 CONFIGS = {"det": "deterministic", "bal": "balanced", "cre": "creative"}  # E1
 
