@@ -1,125 +1,112 @@
 # Plan de trabajo
 
-Entrega final: **jue 3 dic 2026**. Proposal **aprobado** el 25 nov; este plan ya incluye los comentarios del profesor.
+Entrega final: **jue 3 dic 2026** (repo + README, paper IEEE de 4–6 págs., video de 3–5 min y log de uso de IA). Defensa oral: la semana siguiente.
 
-## Comentarios del profesor (25 nov) y qué cambian
+Este plan sigue la **especificación del proyecto** (`asignacion.md`). Reemplaza al del 25 nov: el test set baja a 20 casos y E1 pasa a ser de parámetros de inferencia. Del proposal aprobado se mantienen el 7B como modelo principal, el lenguaje neutro y la advertencia de 2026 en código.
 
-| Comentario | Cambio en el plan |
-|---|---|
-| Qwen2.5 **7B como modelo principal**, 14B como comparación opcional | `MODEL=qwen2.5:7b` por defecto. El 14B solo si sobra tiempo |
-| Planificar **E1** (3 configuraciones × 3 corridas), **E2** (zero/few-shot/CoT en el router) y **E3** (cadena simple vs grafo) | Reemplazan la comparación 14B vs 7B. Ver "Experimentos" |
-| Declarar **top-p/top-k por nodo**, no solo temperatura 0 | `NODE_OPTIONS` en un solo lugar del código, guardado en cada CSV de resultados |
-| Tema sensible: cuidar el lenguaje y mostrar **siempre** la advertencia de 2026 parcial | La advertencia se agrega **en código** (no en el prompt) en todas las respuestas, y se mide. Pauta de estilo en el prompt de respuesta |
+## Requisitos → dónde se cumplen
 
-La idea es que cada uno avance a su ritmo sin esperar al otro. Para eso, las dos mitades solo se tocan en **dos contratos** (abajo). Mientras se respeten, cada uno puede trabajar con datos o funciones falsas hasta que llegue la parte real.
+| ID | Requisito | Dónde |
+|---|---|---|
+| R1 | ≥ 3 `ChatPromptTemplate` con rol system, variables y formato de salida | `prompts.py`: router, relevancia, SQL, respuesta |
+| R2 | Few-shot o CoT | Router: 5 ejemplos propios (few) y variante CoT (`reasoning` antes de `route`) |
+| R3 | Cadena LCEL secuencial | `chains.py`: `sql_prompt \| llm \| PydanticOutputParser(SQLQuery)` |
+| R4 | `RunnableParallel` con ≥ 2 ramas combinadas | Router y chequeo de relevancia corren en paralelo y se combinan con un AND |
+| R5 | Router con ≥ 3 rutas | Arista condicional: lookup, trend, comparison, methodology, out_of_scope |
+| R6 | Memoria entre turnos | Checkpointer `MemorySaver` por `thread_id`; los turnos recientes entran al router ("¿y en Guayas?") |
+| R7 | `StateGraph` tipado, ≥ 4 nodos, aristas condicionales, un bucle | `graph.py`: bucle de reparación del SQL (máx. 2 reintentos) |
+| R8 | Tool | `run_sql` (SQLite de solo lectura, límite de filas) y consulta del diccionario |
+| R9 | Salida estructurada validada | Pydantic: `RouteDecision`, `Relevance`, `SQLQuery` |
+| R10 | Modelo open-weight | Qwen2.5 7B (Q4_K_M) vía Ollama; 3B en la PC de Steve para desarrollo |
+| R11 | T, top-p y top-k por nodo, justificados | `config.py`: `NODE_OPTIONS`; justificación en el paper con E1 |
+| R12 | Técnica avanzada | **Planner–executor**: en comparison, un planner separa los lugares y `Send` lanza una rama SQL por lugar; un nodo une los resultados |
+| R13 | Interfaz (bonus) | Gradio (`app.py`) |
+
+## Arquitectura
+
+```
+pregunta ─► classify (RunnableParallel: router ‖ relevancia → AND)
+              ├─ lookup / trend ─► sql ─► run_sql ─┬─ error y reintentos < 2 ─► sql (repair)
+              │                                     └─ ok ─► answer
+              ├─ comparison ─► planner ─► Send(sql por lugar) ─► merge ─► answer
+              ├─ methodology ─► dictionary ─► answer
+              └─ out_of_scope ─► refuse
+answer: redacta con lenguaje neutro y agrega EN CÓDIGO la advertencia de 2026 parcial
+```
 
 ## Contratos
-
-**1. La función que conecta el agente con la evaluación** (`src/agent.py`):
 
 ```python
 def ask(question: str, thread_id: str,
         mode: str = "graph",          # "graph" | "chain"            (E3)
         router_prompt: str = "few",   # "zero" | "few" | "cot"       (E2)
-        repair: bool = True,          # reparación del SQL on/off   (E1)
-        seed: int = 0) -> dict:       # una por corrida: 0, 1, 2    (E1)
-    # {"answer": str, "sql": list[str], "route": str, "rows": list[dict], "latency_s": float}
+        sql_options: str = "deterministic",  # "deterministic" | "balanced" | "creative" (E1)
+        seed: int = 0) -> dict:
+    # {"answer": str, "sql": list[str], "route": str | None, "rows": list[dict],
+    #  "llm_calls": int, "latency_s": float}
 ```
 
-- `route` es una de: `lookup`, `trend`, `comparison`, `methodology`, `out_of_scope`. En `mode="chain"` no hay router y `route` vale `None`.
-- `sql` es una lista porque una comparación corre una consulta por lugar.
-- Hasta que el agente exista, Felipe puede probar la evaluación con un `ask()` falso que devuelva valores fijos.
+- `llm_calls` es nuevo: E3 lo pide.
+- El modelo se elige con `MODEL=qwen2.5:7b` (por defecto) o `qwen2.5:3b`.
 
-**2. El modelo se elige con una variable de entorno:** `MODEL=qwen2.5:7b` (por defecto), `:3b` o `:14b`. El mismo código corre en la PC de Steve y en Colab.
+## Parámetros por nodo (R11)
 
-**Parámetros de muestreo por nodo** (`src/config.py`), declarados explícitamente porque los valores por defecto de Ollama son `top_k=40` y `top_p=0.9`:
+| Nodo | T | top-p | top-k | Por qué |
+|---|---|---|---|---|
+| router, relevancia, planner | 0 | 0.9 | 20 | Clasificación: una sola respuesta correcta |
+| sql | 0 | 0.9 | 20 | Un token mal cambia el número. Lo confirma E1 |
+| answer | 0.3 | 0.9 | 40 | Redacción: algo de variedad sin inventar cifras (los números vienen de las filas) |
 
-```python
-NODE_OPTIONS = {  # el seed se toma de ask(..., seed)
-    "router":    {"temperature": 0, "top_p": 1.0, "top_k": 1},
-    "relevance": {"temperature": 0, "top_p": 1.0, "top_k": 1},
-    "planner":   {"temperature": 0, "top_p": 1.0, "top_k": 1},
-    "sql":       {"temperature": 0, "top_p": 1.0, "top_k": 1},
-    "answer":    {"temperature": 0, "top_p": 1.0, "top_k": 1},
-}
-```
+## Experimentos (test set de 20 casos)
 
-## Experimentos
+**Test set** `eval/test_cases.json`: 6 lookup, 4 trend, 4 comparison, 3 methodology, 3 out_of_scope. Incluye al menos un seguimiento de memoria ("¿y en Guayas?").
+- Campos: `id, question, route, expected, follow_up_of`.
+- `expected` se calcula en pandas **desde los Excel crudos** (`eval/gold.py`), sin usar `homicidios.db`, para que un error de la base se detecte.
 
-Los tres usan las mismas 50 preguntas y las mismas métricas: exactitud contra el gold, % de SQL válido, exactitud del routing, latencia (mediana y p90) y % de respuestas con la advertencia de 2026 (debe ser 100 %).
+**E1 · Parámetros de inferencia del nodo SQL** (7B; 3 configuraciones × 3 corridas):
 
-**E1 · 3 configuraciones × 3 corridas** (seeds 0, 1 y 2; se reporta media ± desviación):
+| Config | T | top-p | top-k |
+|---|---|---|---|
+| Determinista | 0.1 | 0.9 | 20 |
+| Balanceada | 0.6 | 0.9 | 40 |
+| Creativa | 1.0 | 0.95 | 100 |
 
-| Config | Modelo | Reparación del SQL |
-|---|---|---|
-| A | 7B | no |
-| B | 7B | sí (configuración principal) |
-| C | 3B | sí |
-| (opcional) | 14B | sí, solo si sobra tiempo |
+Se reporta la exactitud (media ± desviación) y la **consistencia**: el % de preguntas con la misma respuesta en las 3 corridas.
 
-- A vs B mide el aporte de la reparación; B vs C, el del tamaño del modelo.
-- McNemar sobre pares (A vs B, B vs C) con el voto de mayoría de las 3 corridas por pregunta.
-- Con T = 0 se espera una varianza ≈ 0 entre corridas: se reporta como resultado de reproducibilidad.
-- Costo: 3 × 3 × 50 = 450 preguntas, ~1,5–2 h de Colab.
+**E2 · Prompting del router:** zero-shot vs few-shot vs CoT. Se reportan la exactitud del routing, la latencia media y la matriz de confusión.
 
-**E2 · Prompt del router: zero-shot vs few-shot vs CoT** (7B, solo el router; 150 llamadas):
-- Métrica: exactitud del routing contra la columna `route` de `questions.csv` (y matriz de confusión).
-- Los ejemplos del few-shot se escriben **aparte** (5, uno por etiqueta), **nunca** a partir de las 50 preguntas de prueba.
-- En CoT, el JSON schema tiene `reasoning` **antes** de `route`.
+**E3 · Estrategias de agente:** cadena simple (prompt → SQL → respuesta, sin router ni reparación) vs grafo. Se reportan la tasa de éxito, las llamadas al LLM y la latencia. Como submétrica, el aporte de la reparación (cuántas preguntas rescata).
 
-**E3 · Cadena simple vs grafo** (7B, config B):
-- Cadena: un prompt → SQL → respuesta, sin router, ni paralelo, ni reparación (reutiliza `run_sql`).
-- Grafo: el agente completo.
-- Se comparan la exactitud y la latencia. El speedup del paralelo frente al secuencial en las comparaciones va como submétrica.
+**Fallo documentado:** los nombres con tildes (`build_db.py --keep-accents`). El modelo escribe `'MANABI'`, recibe 0 filas y responde "0". Se documentan la traza de nodos, la causa y el arreglo (normalizar en la base).
 
-## Lenguaje y advertencias
+Todas las corridas guardan un CSV con `MODEL`, `seed` y los parámetros.
 
-- La advertencia "2026 tiene datos solo hasta agosto" la agrega el **nodo final en código**, en todas las respuestas.
-- Pauta de estilo en el prompt de respuesta: tono neutro; "víctimas" u "homicidios", nunca "muertos"; no adjetivar los cantones ("el más peligroso"); el motivo es *presunto*, así que no se atribuyen causas.
-- El mensaje de rechazo de out of scope (por ejemplo "dame los nombres") también debe ser respetuoso.
+## Reparto (propuesta: confirmar con Felipe)
 
-## Steve: datos y agente (`src/`)
+**Steve (`src/`):**
+- [x] `build_db.py` + `docs/schema.md`
+- [ ] `config.py`, `tools.py` (`run_sql`, diccionario)
+- [ ] `prompts.py`, `chains.py` (cadena SQL, `RunnableParallel`, cadena simple de E3)
+- [ ] `graph.py`: estado, nodos, router, reparación, planner + `Send`, memoria, advertencia
+- [ ] `app.py` (Gradio) y README
 
-- [ ] **Base de datos** `src/build_db.py`: Excel crudos → `homicidios.db` (SQLite).
-  - Tabla `homicidios` (11 campos más los derivados: año, mes, grupos de arma, motivo y edad) y tabla `poblacion` (cantón, año).
-  - Verificar el total (45.497 registros) y que 2026 llegue solo hasta agosto.
-  - `docs/schema.md`: columnas, valores posibles y advertencias. Esto va dentro de los prompts.
-- [ ] **Tools:** `run_sql` (conexión de solo lectura, solo agregados, con límite de filas), tasa por 100 mil, gráfico y consulta del diccionario.
-- [ ] **`src/config.py`** con `NODE_OPTIONS`.
-- [ ] **Grafo base:** router + chequeo de relevancia (AND) → SQL → respuesta con advertencia. Bucle de reparación (máximo 2 intentos, se apaga con `repair=False`). Memoria con checkpointer por `thread_id`.
-- [ ] **Cadena simple** (`mode="chain"`) para E3.
-- [ ] **Tres prompts del router** (zero, few, CoT) para E2, con los 5 ejemplos propios.
-- [ ] **Comparaciones en paralelo:** planner → `Send` (una rama por lugar) → nodo que une.
-- [ ] **Prompts por ruta** con el esquema, ejemplos resueltos y la pauta de estilo.
-- [ ] **Interfaz Gradio** (`app.py`) sobre `ask()`.
+**Felipe (`eval/`, `notebooks/`):**
+- [ ] `eval/test_cases.json` (20 casos) y `eval/gold.py`
+- [ ] `notebooks/colab.ipynb`: Ollama + `qwen2.5:7b`, clonar el repo, construir la base
+- [ ] `eval/run_eval.py`: E1, E2 y E3 → CSV y tablas
+- [ ] Traza del fallo documentado
 
-## Felipe: modelo y evaluación (`notebooks/`, `eval/`)
+**Los dos:** paper (cada uno escribe lo que construyó), video, log de uso de IA.
 
-- [ ] **Colab / Ollama** `notebooks/colab.ipynb`: instalar Ollama, bajar `qwen2.5:7b` y `:3b`, clonar el repo.
-  - Medir memoria (GB), tokens por segundo y si el tool calling funciona con una tool de prueba.
-  - El 14B solo al final y si sobra tiempo.
-- [ ] **50 preguntas** `eval/questions.csv`: 20 lookup, 10 trend, 10 comparison, 5 methodology y 5 out of scope.
-  - Columnas: `id, question, route, gold, follow_up_of` (para probar la memoria, por ejemplo "¿y en Guayas?").
-- [ ] **Respuestas gold en pandas** `eval/gold.py`, calculadas **directo desde los Excel crudos, sin usar `homicidios.db`**. Así, si la base tiene un error, la evaluación lo detecta en vez de copiarlo.
-- [ ] **Evaluación** `eval/run_eval.py`: corre `ask()` con los parámetros de cada experimento y guarda un CSV por configuración y corrida (incluye `MODEL`, `seed` y `NODE_OPTIONS`).
-- [ ] **E1, E2 y E3:** tablas, McNemar y figuras.
+## Orden
 
-## Orden y recortes
+1. **Mié 2 dic, noche:** el agente corre de punta a punta con el 3B en la PC (Steve). Test set y gold listos (Felipe).
+2. **Jue 3 dic, mañana:** E1–E3 en Colab con el 7B y la traza del fallo.
+3. **Jue 3 dic, tarde:** paper, video, README y log de IA.
 
-1. Hasta el ~28 nov: base de datos, `run_sql` y grafo base con el 7B. La cadena de E3 sale casi gratis de aquí.
-2. E2 apenas exista el router (es barato).
-3. E3 y después E1 (el más caro en Colab).
-4. Si falta tiempo, se recorta en este orden: el 14B, la herramienta de gráficos y la ruta de metodología. **E1, E2 y E3 no se recortan.**
+**Si falta tiempo, se recorta en este orden:** la ruta de metodología (quedan 4 rutas, más de las 3 exigidas) y Gradio. Los requisitos R1–R12 y los experimentos E1–E3 no se recortan.
 
-## Los dos (al final)
+## Git
 
-- [ ] Correr los tres experimentos en Colab con el agente real.
-- [ ] Informe / presentación: cada uno escribe la parte que construyó.
-- [ ] Demo en Gradio con `share=True`.
-
-## Cómo trabajamos en git
-
-- Cada uno trabaja en su carpeta (`src/` o `eval/` y `notebooks/`), así casi no hay conflictos.
-- Una rama por tarea (`feat/build-db`, `feat/gold`, …) y un PR a `main`. El otro le da un vistazo rápido antes de mergear.
-- Si alguien necesita cambiar un contrato, avisa antes de hacerlo.
+- Una rama por tarea y un PR a `main`.
 - No se suben `.db`, `.env` ni modelos.
