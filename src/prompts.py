@@ -45,12 +45,13 @@ Routes:
 {format_instructions}"""
 
 # Written for this prompt only: none of them is in eval/test_cases.json.
+# Checked against eval/questions.csv: different wording, topics and places from every test question.
 FEW_SHOT = [
-    ("¿Cuántas mujeres fueron víctimas en Esmeraldas en 2019?", "lookup"),
-    ("¿Cómo cambiaron los homicidios con arma blanca entre 2015 y 2024?", "trend"),
-    ("Compara la tasa de homicidios de Manta y Portoviejo en 2023", "comparison"),
-    ("¿Qué diferencia hay entre asesinato y sicariato en estos datos?", "methodology"),
-    ("¿Me das la dirección de las víctimas de Durán?", "out_of_scope"),
+    ("Número de víctimas menores de edad en Imbabura durante 2018", "lookup"),
+    ("Evolución mes a mes de los homicidios en Santa Elena durante 2022", "trend"),
+    ("Sicariatos en Babahoyo frente a Quevedo en 2021", "comparison"),
+    ("¿Qué significa que la motivación sea presunta?", "methodology"),
+    ("¿Qué partido ganó las elecciones en Loja?", "out_of_scope"),
 ]
 
 COT_INSTRUCTION = ("Think step by step: first write in `reasoning` what the user is asking for "
@@ -72,7 +73,7 @@ def router_prompt(mode: str) -> ChatPromptTemplate:
 # Zero-shot, the 3B answered False to every question (even "Compara Quito y Cuenca"), so the
 # AND with the router sent everything to out_of_scope. These examples fixed it (5/5 on a check).
 RELEVANCE_EXAMPLES = [
-    ("¿Cuántas víctimas hubo en Loja en 2020?", True),
+    ("Tasa de homicidios de Loja en 2020", True),
     ("Compara Ambato y Riobamba", True),
     ("¿De dónde salen estos datos?", True),
     ("¿Qué tiempo hará mañana en Quito?", False),
@@ -103,7 +104,7 @@ SQL = ChatPromptTemplate.from_messages([
 
 # Worked examples (written for this prompt, not taken from eval/). The second one takes the
 # population from ONE row: SUM(poblacion) after a JOIN counts it once per victim.
-SQL_EXAMPLES = """Example 1. Question: ¿Cuántas víctimas hubo en Quevedo en 2021?
+SQL_EXAMPLES = """Example 1. Question: Total de víctimas registradas en el cantón Quevedo durante 2021
 SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'QUEVEDO' AND anio = 2021
 
 Example 2. Question: ¿Cuál fue la tasa de homicidios de Babahoyo en 2022?
