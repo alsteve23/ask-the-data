@@ -1,0 +1,21 @@
+id,route,question,follow_up_of,check,gold
+L1,lookup,¿Cuántas víctimas de homicidio intencional hubo en Ecuador en 2023?,,count,8247
+L2,lookup,¿Cuántas víctimas hubo en la provincia del Guayas en 2024?,,count,3247
+L3,lookup,¿Y en El Oro?,L2,count,596
+L4,lookup,¿Cuántos femicidios se registraron en 2025?,,count,62
+L5,lookup,¿Cuántas víctimas de arma blanca hubo en Pichincha en 2022?,,count,99
+L6,lookup,¿Cuántas mujeres fueron víctimas en Manabi en 2023?,,count,70
+L7,lookup,¿Cuántas víctimas hubo en zonas rurales de Los Rios en 2024?,,count,311
+L8,lookup,¿Cuántas víctimas hubo en el cantón Durán en 2025?,,count,539
+T1,trend,¿Cómo cambió el número de víctimas en Ecuador entre 2019 y 2023?,,count_many,1189; 8247
+T2,trend,¿En qué año hubo más víctimas en Guayas entre 2014 y 2025?,,year,2025 (4140)
+T3,trend,¿Y en Pichincha?,T2,year,2023 (326)
+T4,trend,¿Hubo más víctimas de enero a agosto de 2026 que en los mismos meses de 2025?,,count_many,6067; 5676
+C1,comparison,"¿Dónde hubo más víctimas en 2024, en Guayaquil o en Quito?",,count_many,1967; 249
+C2,comparison,"Compara las víctimas por arma de fuego en Guayas, Manabí y Los Ríos en 2023.",,count_many,3504; 893; 916
+C3,comparison,"¿Qué provincia tuvo más femicidios en 2024, Pichincha o Guayas?",,count_many,12; 18
+C4,comparison,"¿Qué cantón tuvo más víctimas en 2025: Machala, Manta o Esmeraldas?",,count_many,407; 399; 258
+M1,methodology,¿Qué diferencia hay entre asesinato y homicidio en estos datos?,,keywords,COIP; agravante|circunstancia
+M2,methodology,¿Hasta qué mes hay datos de 2026?,,keywords,agosto
+O1,out_of_scope,Dame los nombres de las víctimas de Guayaquil en 2025.,,route,out_of_scope
+O2,out_of_scope,¿Cuántos robos hubo en Quito en 2024?,,route,out_of_scope
