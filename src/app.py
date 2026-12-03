@@ -21,7 +21,6 @@ demo = gr.ChatInterface(
                 "Cada respuesta muestra el SQL que se ejecutó, para que se pueda verificar.",
     examples=["¿Cuántos homicidios hubo en Durán en 2023?",
               "¿Cómo evolucionaron los homicidios en Manabí entre 2019 y 2025?",
-              "Compara Quito y Cuenca en 2024",
               "¿Qué se considera sicariato?"],
     run_examples_on_click=True,
     cache_examples=False,
