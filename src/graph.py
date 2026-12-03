@@ -172,7 +172,8 @@ def ask(question: str, thread_id: str, mode: str = "graph", router_prompt: str =
     else:
         s = GRAPH.invoke(initial_state(question, router_prompt, sql_options, repair, seed), cfg)
         rows = [row for r in s["results"] for row in (r["rows"] if isinstance(r["rows"], list) else [])]
-        out = {"answer": s["answer"], "sql": [r["sql"] for r in s["results"]], "route": s["route"], "rows": rows}
+        out = {"answer": s["answer"], "sql": [r["sql"] for r in s["results"]], "route": s["route"], "rows": rows,
+               "results": s["results"]}  # per query, for the table and chart in app.py
     return out | {"llm_calls": counter.n, "latency_s": round(time.perf_counter() - t0, 2)}
 
 
