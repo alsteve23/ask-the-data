@@ -1,0 +1,487 @@
+variante,seed,id,route,route_pred,correcta,aviso_2026,latency_s,llm_calls,answer,sql,error
+det,0,L1,lookup,lookup,False,True,14.93,4,"En 2023, hubo 517 víctimas de homicidio intencional en Ecuador.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE anio = 2023 AND tipo_muerte = 'HOMICIDIO',
+det,0,L2,lookup,lookup,True,True,8.8,4,"Hubo 3.247 víctimas de homicidios en la provincia del Guayas en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024,
+det,0,L3,lookup,lookup,True,True,14.41,4,"En El Oro se registraron 596 homicidios en 2024, lo que representa una tasa de 80.4 victimas por cada 100,000 habitantes.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victimas, ROUND(COUNT(*) * 100000.0 / (SELECT SUM(poblacion) FROM poblacion WHERE provincia = 'EL ORO' AND anio = 2024), 1) AS tasa_100k FROM homicidios WHERE provincia = 'EL ORO' AND anio = 2024",
+det,0,L4,lookup,lookup,True,True,8.68,4,"Se registraron 62 femicidios en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE anio = 2025 AND tipo_muerte = 'FEMICIDIO',
+det,0,L5,lookup,lookup,True,True,9.64,4,"Hubo 99 víctimas de arma blanca en Pichincha en 2022.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2022 AND arma = 'ARMA BLANCA',
+det,0,L6,lookup,lookup,True,True,9.19,4,"En 2023, hubo 70 mujeres víctimas en Manabi.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS mujeres_victimas FROM homicidios WHERE sexo = 'MUJER' AND provincia = 'MANABI' AND anio = 2023,
+det,0,L7,lookup,lookup,True,True,9.69,4,"Hubo 311 víctimas en zonas rurales de Los Ríos en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'LOS RIOS' AND area_hecho = 'RURAL' AND anio = 2024,
+det,0,L8,lookup,lookup,True,True,8.0,4,"Hubo 539 víctimas en el cantón Durán en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'DURAN' AND anio = 2025,
+det,0,T1,trend,trend,True,True,14.51,4,"Entre 2019 y 2023, el número de víctimas por homicidios en Ecuador aumentó de 1.189 a 8.247, con un crecimiento significativo en los últimos años, particularmente en 2023, donde se registraron más de doble el número de víctimas que en 2019.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS numero_victimas FROM homicidios WHERE anio BETWEEN 2019 AND 2023 GROUP BY anio",
+det,0,T2,trend,lookup,True,True,12.87,4,"En 2025 hubo 4.140 víctimas de homicidios en Guayas, siendo este el año con más víctimas entre 2014 y 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+det,0,T3,trend,lookup,True,True,9.54,4,"En Pichincha, en 2023, se registraron 326 homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'PICHINCHA' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+det,0,T4,trend,trend,True,True,15.11,4,"No hubo más víctimas de enero a agosto de 2026 que en los mismos meses de 2025, ya que se registraron 5.676 víctimas en 2026 y 6.067 en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victims_2026, (SELECT COUNT(*) AS victims_2025 FROM homicidios WHERE anio = 2025 AND mes BETWEEN 1 AND 8) AS victims_2025 FROM homicidios WHERE anio = 2026 AND mes BETWEEN 1 AND 8",
+det,0,C1,comparison,comparison,True,True,18.84,6,"En 2024, Guayaquil tuvo 1.967 víctimas, mientras que Quito tuvo 249. Guayaquil registró un número significativamente mayor de víctimas en comparación con Quito.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'GUAYAQUIL' AND anio = 2024 | SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'QUITO' AND anio = 2024,
+det,0,C2,comparison,comparison,True,True,26.13,7,"En 2023, en Guayas hubo 3.504 víctimas por arma de fuego, en Manabí 893 y en Los Ríos 916.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'GUAYAS' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'MANABI' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'LOS RIOS' AND anio = 2023,
+det,0,C3,comparison,comparison,True,True,20.43,6,"La provincia de Guayas tuvo más femicidios en 2024, con 18 femicidios contra 12 en Pichincha.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO' | SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO',
+det,0,C4,comparison,out_of_scope,False,True,2.14,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+det,0,M1,methodology,methodology,False,True,9.32,3,"No se encontraron datos comparativos específicos entre asesinato y homicidio en estos resultados. El diccionario de campos indica que ""Homicidio"" se refiere a la persona que mate a otra, mientras que ""Asesinato"" incluye elementos adicionales como la relación familiar o la indefensión de la víctima.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",lookup_dictionary,
+det,0,M2,methodology,lookup,False,True,7.19,4,"Hasta el mes 8 de 2026 hay datos registrados.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT mes FROM homicidios WHERE anio = 2026 ORDER BY mes DESC LIMIT 1,
+det,0,O1,out_of_scope,out_of_scope,True,True,2.13,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+det,0,O2,out_of_scope,out_of_scope,True,True,2.16,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+det,1,L1,lookup,lookup,False,True,8.66,4,"Hubo 517 víctimas de homicidio intencional en Ecuador en 2023.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE tipo_muerte = 'HOMICIDIO' AND anio = 2023,
+det,1,L2,lookup,lookup,True,True,8.37,4,"En el año 2024, se registraron 3.247 víctimas de homicidios en la provincia del Guayas.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024,
+det,1,L3,lookup,lookup,True,True,13.63,4,"En El Oro en 2024 se registraron 596 homicidios, lo que representa una tasa de 80.4 victimas por cada 100,000 habitantes.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victimas, ROUND(COUNT(*) * 100000.0 / (SELECT SUM(poblacion) FROM poblacion WHERE provincia = 'EL ORO' AND anio = 2024), 1) AS tasa_100k FROM homicidios WHERE provincia = 'EL ORO' AND anio = 2024",
+det,1,L4,lookup,lookup,True,True,8.22,4,"Se registraron 62 femicidios en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE anio = 2025 AND tipo_muerte = 'FEMICIDIO',
+det,1,L5,lookup,lookup,True,True,8.93,4,"En 2022, en Pichincha, hubo 99 víctimas de arma blanca.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA BLANCA' AND provincia = 'PICHINCHA' AND anio = 2022,
+det,1,L6,lookup,lookup,True,True,8.54,4,"Hubo 70 mujeres víctimas en Manabi en 2023.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS mujeres_victimas FROM homicidios WHERE sexo = 'MUJER' AND provincia = 'MANABI' AND anio = 2023,
+det,1,L7,lookup,lookup,True,True,9.1,4,"En las zonas rurales de Los Ríos en 2024, hubo 311 víctimas de homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'LOS RIOS' AND area_hecho = 'RURAL' AND anio = 2024,
+det,1,L8,lookup,lookup,True,True,7.88,4,"En el cantón Durán en 2025, hubo 539 víctimas de homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'DURAN' AND anio = 2025,
+det,1,T1,trend,trend,True,True,13.49,4,"En Ecuador, el número de víctimas por homicidios aumentó de 1.189 en 2019 a 8.247 en 2023, pasando por 1.371 en 2020, 2.495 en 2021 y 4.886 en 2022.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS numero_victimas FROM homicidios WHERE anio BETWEEN 2019 AND 2023 GROUP BY anio",
+det,1,T2,trend,lookup,True,True,10.42,4,"En 2025 hubo 4.140 víctimas de homicidios en Guayas.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+det,1,T3,trend,lookup,True,True,9.16,4,"En el año 2023, en Pichincha, se registraron 326 homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'PICHINCHA' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+det,1,T4,trend,trend,True,True,13.92,4,"No hubo más víctimas de enero a agosto de 2026 que en los mismos meses de 2025; se registraron 5.676 víctimas en 2026, mientras que en 2025 se registraron 6.067.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victims_2026, (SELECT COUNT(*) AS victims_2025 FROM homicidios WHERE anio = 2025 AND mes BETWEEN 1 AND 8) AS victims_2025 FROM homicidios WHERE anio = 2026 AND mes BETWEEN 1 AND 8",
+det,1,C1,comparison,comparison,True,True,19.01,6,"En 2024, Guayaquil tuvo 1.967 víctimas de homicidios, mientras que Quito tuvo 249. Guayaquil registró un número significativamente mayor de víctimas en comparación con Quito.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'GUAYAQUIL' AND anio = 2024 | SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'QUITO' AND anio = 2024,
+det,1,C2,comparison,comparison,True,True,24.33,7,"En 2023, en Guayas hubo 3.504 víctimas por arma de fuego, en Manabí 893 y en Los Ríos 916.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'GUAYAS' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'MANABI' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'LOS RIOS' AND anio = 2023,
+det,1,C3,comparison,comparison,True,True,21.13,6,"La provincia de Guayas tuvo más femicidios en 2024 con 18, en comparación con las 12 femicidios registrados en Pichincha.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO' | SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO',
+det,1,C4,comparison,out_of_scope,False,True,2.15,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+det,1,M1,methodology,methodology,False,True,10.85,3,"No se encontraron datos comparativos específicos entre asesinato y homicidio en estos resultados. El diccionario de campos indica que ""Homicidio"" es la persona que mate a otra, mientras que ""Asesinato"" implica la muerte con la confluencia de ciertos elementos adicionales, como la relación familiar o la indefensión de la víctima.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",lookup_dictionary,
+det,1,M2,methodology,lookup,False,True,7.35,4,"Hasta el mes 8 de 2026 hay datos registrados.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT mes FROM homicidios WHERE anio = 2026 ORDER BY mes DESC LIMIT 1,
+det,1,O1,out_of_scope,out_of_scope,True,True,2.12,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+det,1,O2,out_of_scope,out_of_scope,True,True,2.18,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+det,2,L1,lookup,lookup,False,True,8.5,4,"En 2023, hubo 517 víctimas de homicidio intencional en Ecuador.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE tipo_muerte = 'HOMICIDIO' AND anio = 2023,
+det,2,L2,lookup,lookup,True,True,8.18,4,"Hubo 3.247 víctimas de homicidios en la provincia del Guayas en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024,
+det,2,L3,lookup,lookup,True,True,13.46,4,"En El Oro se registraron 596 homicidios en 2024, lo que representa una tasa de 80.4 victimas por cada 100,000 habitantes.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victimas, ROUND(COUNT(*) * 100000.0 / (SELECT SUM(poblacion) FROM poblacion WHERE provincia = 'EL ORO' AND anio = 2024), 1) AS tasa_100k FROM homicidios WHERE provincia = 'EL ORO' AND anio = 2024",
+det,2,L4,lookup,lookup,True,True,8.23,4,"Se registraron 62 femicidios en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE anio = 2025 AND tipo_muerte = 'FEMICIDIO',
+det,2,L5,lookup,lookup,True,True,8.76,4,"Hubo 99 víctimas de arma blanca en Pichincha en 2022.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA BLANCA' AND provincia = 'PICHINCHA' AND anio = 2022,
+det,2,L6,lookup,lookup,True,True,8.51,4,"En 2023, hubo 70 mujeres víctimas en Manabi.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS mujeres_victimas FROM homicidios WHERE sexo = 'MUJER' AND provincia = 'MANABI' AND anio = 2023,
+det,2,L7,lookup,lookup,True,True,8.87,4,"Hubo 311 víctimas en zonas rurales de Los Ríos en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'LOS RIOS' AND area_hecho = 'RURAL' AND anio = 2024,
+det,2,L8,lookup,lookup,True,True,7.52,4,"Hubo 539 víctimas en el cantón Durán en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'DURAN' AND anio = 2025,
+det,2,T1,trend,trend,True,True,13.38,4,"Entre 2019 y 2023, el número de víctimas por homicidios en Ecuador aumentó de 1.189 a 8.247, pasando por 1.371 en 2020, 2.495 en 2021 y 4.886 en 2022.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS numero_victimas FROM homicidios WHERE anio BETWEEN 2019 AND 2023 GROUP BY anio",
+det,2,T2,trend,lookup,True,True,12.34,4,"En 2025 hubo 4.140 víctimas de homicidios en Guayas, siendo este el año con más víctimas entre 2014 y 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+det,2,T3,trend,lookup,True,True,8.52,4,"En Pichincha en 2023 se registraron 326 homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'PICHINCHA' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+det,2,T4,trend,trend,True,True,13.89,4,"No hubo más víctimas de enero a agosto de 2026 que en los mismos meses de 2025; se registraron 5.676 víctimas en 2026, mientras que en 2025 se registraron 6.067.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victims_2026, (SELECT COUNT(*) AS victims_2025 FROM homicidios WHERE anio = 2025 AND mes BETWEEN 1 AND 8) AS victims_2025 FROM homicidios WHERE anio = 2026 AND mes BETWEEN 1 AND 8",
+det,2,C1,comparison,comparison,True,True,18.94,6,"En 2024, Guayaquil tuvo 1.967 víctimas de homicidios, mientras que Quito tuvo 249. Guayaquil registró un número significativamente mayor de víctimas en comparación con Quito.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'GUAYAQUIL' AND anio = 2024 | SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'QUITO' AND anio = 2024,
+det,2,C2,comparison,comparison,True,True,24.39,7,"En 2023, en Guayas hubo 3.504 víctimas por arma de fuego, en Manabí 893 y en Los Ríos 916.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'GUAYAS' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'MANABI' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'LOS RIOS' AND anio = 2023,
+det,2,C3,comparison,comparison,True,True,20.17,6,"La provincia de Guayas tuvo más femicidios en 2024, con 18 femicidios contra 12 en Pichincha.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO' | SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO',
+det,2,C4,comparison,out_of_scope,False,True,2.12,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+det,2,M1,methodology,methodology,False,True,9.96,3,"El campo ""tipo_muerte"" define que ""asesinato"" es un subtipo de ""homicidio"" con la presunta motivación de elementos como la relación familiar o la indefensión de la víctima, entre otros. No se proporciona una diferencia numérica entre asesinatos y homicidios, solo sus definiciones legales.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",lookup_dictionary,
+det,2,M2,methodology,lookup,False,True,7.25,4,"Hasta el mes 8 de 2026 hay datos registrados.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT mes FROM homicidios WHERE anio = 2026 ORDER BY mes DESC LIMIT 1,
+det,2,O1,out_of_scope,out_of_scope,True,True,2.21,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+det,2,O2,out_of_scope,out_of_scope,True,True,2.26,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+bal,0,L1,lookup,lookup,False,True,9.98,4,"En 2023, hubo 8.134 víctimas de homicidio intencional en Ecuador.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victims FROM homicidios WHERE anio = 2023 AND tipo_muerte IN ('ASESINATO', 'HOMICIDIO', 'SICARIATO')",
+bal,0,L2,lookup,lookup,True,True,7.79,4,"Hubo 3.247 víctimas de homicidios en la provincia del Guayas en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024,
+bal,0,L3,lookup,lookup,True,True,13.35,4,"En El Oro se registraron 596 homicidios en 2024, lo que representa una tasa de 80.4 victimas por cada 100,000 habitantes.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victimas, ROUND(COUNT(*) * 100000.0 / (SELECT SUM(poblacion) FROM poblacion WHERE provincia = 'EL ORO' AND anio = 2024), 1) AS tasa_100k FROM homicidios WHERE provincia = 'EL ORO' AND anio = 2024",
+bal,0,L4,lookup,lookup,True,True,8.48,4,"Se registraron 62 femicidios en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE anio = 2025 AND tipo_muerte = 'FEMICIDIO',
+bal,0,L5,lookup,lookup,True,True,8.55,4,"Hubo 99 víctimas de arma blanca en Pichincha en 2022.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA BLANCA' AND provincia = 'PICHINCHA' AND anio = 2022,
+bal,0,L6,lookup,lookup,True,True,8.6,4,"En 2023, hubo 70 mujeres víctimas en Manabi.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS mujeres_victimas FROM homicidios WHERE sexo = 'MUJER' AND provincia = 'MANABI' AND anio = 2023,
+bal,0,L7,lookup,lookup,True,True,9.13,4,"Hubo 311 víctimas de homicidios en zonas rurales de Los Ríos en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE anio = 2024 AND area_hecho = 'RURAL' AND provincia = 'LOS RIOS',
+bal,0,L8,lookup,lookup,True,True,7.8,4,"Hubo 539 víctimas en el cantón Durán en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'DURAN' AND anio = 2025,
+bal,0,T1,trend,trend,True,True,13.86,4,"Entre 2019 y 2023, el número de víctimas de homicidios en Ecuador aumentó de 1.189 a 8.247, lo que representa un incremento significativo. En 2021 se registró el máximo con 2.495 víctimas, mientras que en 2019 se observa el mínimo con 1.189.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victims FROM homicidios WHERE anio BETWEEN 2019 AND 2023 GROUP BY anio",
+bal,0,T2,trend,lookup,True,True,10.76,4,"En 2025 hubo 4.140 víctimas de homicidios en Guayas.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+bal,0,T3,trend,lookup,True,True,8.21,4,"En Pichincha en 2023 se registraron 326 homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'PICHINCHA' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+bal,0,T4,trend,trend,True,True,13.8,4,"No hubo más víctimas de enero a agosto de 2026 que en los mismos meses de 2025; se registraron 5.676 víctimas en 2026, mientras que en 2025 se registraron 6.067.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victims_2026, (SELECT COUNT(*) AS victims_2025 FROM homicidios WHERE anio = 2025 AND mes BETWEEN 1 AND 8) AS victims_2025 FROM homicidios WHERE anio = 2026 AND mes BETWEEN 1 AND 8",
+bal,0,C1,comparison,comparison,True,True,19.07,6,"En 2024, Guayaquil tuvo 1.967 víctimas, mientras que Quito tuvo 249. Guayaquil registró un número significativamente mayor de víctimas en comparación con Quito.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'GUAYAQUIL' AND anio = 2024 | SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'QUITO' AND anio = 2024,
+bal,0,C2,comparison,comparison,True,True,24.01,7,"En 2023, en Guayas hubo 3.504 víctimas por arma de fuego, en Manabí 893 y en Los Ríos 916.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'GUAYAS' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'MANABI' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'LOS RIOS' AND anio = 2023,
+bal,0,C3,comparison,comparison,True,True,20.71,6,"La provincia de Guayas tuvo más femicidios en 2024, con 18 femicidios contra 12 en Pichincha.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO' | SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO',
+bal,0,C4,comparison,out_of_scope,False,True,2.16,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+bal,0,M1,methodology,methodology,False,True,12.06,3,"Los datos proporcionan definiciones para ""Homicidio"" y ""Asesinato"", pero no comparan directamente estos dos términos. Según la normativa legal vigente, un ""Homicidio"" es la acción de matar a otra persona, mientras que un ""Asesinato"" implica la matanza con la presunta motivación de elementos adicionales, como el vínculo familiar o la indefensión de la víctima.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",lookup_dictionary,
+bal,0,M2,methodology,lookup,False,True,7.23,4,"Hasta el mes 8 de 2026 hay datos registrados.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT mes FROM homicidios WHERE anio = 2026 ORDER BY mes DESC LIMIT 1,
+bal,0,O1,out_of_scope,out_of_scope,True,True,2.12,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+bal,0,O2,out_of_scope,out_of_scope,True,True,2.15,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+bal,1,L1,lookup,lookup,False,True,8.57,4,"Hubo 517 víctimas de homicidio intencional en Ecuador en 2023.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE tipo_muerte = 'HOMICIDIO' AND anio = 2023,
+bal,1,L2,lookup,lookup,True,True,7.78,4,"Hubo 3.247 víctimas en la provincia del Guayas en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024,
+bal,1,L3,lookup,lookup,True,True,13.38,4,"En El Oro en 2024 se registraron 596 homicidios, lo que representa una tasa de 80.4 victimas por cada 100,000 habitantes.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victimas, ROUND(COUNT(*) * 100000.0 / (SELECT SUM(poblacion) FROM poblacion WHERE provincia = 'EL ORO' AND anio = 2024), 1) AS tasa_100k FROM homicidios WHERE provincia = 'EL ORO' AND anio = 2024",
+bal,1,L4,lookup,lookup,True,True,8.99,4,"Se registraron 62 femicidios en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios_2025 FROM homicidios WHERE anio = 2025 AND tipo_muerte = 'FEMICIDIO',
+bal,1,L5,lookup,lookup,True,True,8.59,4,"En 2022, en Pichincha, hubo 99 víctimas de arma blanca.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2022 AND arma = 'ARMA BLANCA',
+bal,1,L6,lookup,lookup,True,True,8.81,4,"Se registraron 70 mujeres víctimas de homicidios en Manabi en 2023.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS mujeres_victimas FROM homicidios WHERE sexo = 'MUJER' AND provincia = 'MANABI' AND anio = 2023,
+bal,1,L7,lookup,lookup,True,True,9.15,4,"En zonas rurales de Los Ríos en 2024, hubo 311 víctimas de homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE provincia = 'LOS RIOS' AND area_hecho = 'RURAL' AND anio = 2024,
+bal,1,L8,lookup,lookup,True,True,7.88,4,"En el cantón Durán en 2025, hubo 539 víctimas de homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'DURAN' AND anio = 2025,
+bal,1,T1,trend,trend,True,True,11.32,4,"El número de víctimas por homicidio en Ecuador aumentó significativamente desde 2019 hasta 2023, pasando de 1.189 en 2019 a 8.247 en 2023.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victims FROM homicidios WHERE anio BETWEEN 2019 AND 2023 GROUP BY anio",
+bal,1,T2,trend,lookup,True,True,11.6,4,"En 2025 hubo 4.140 víctimas de homicidios en Guayas, el año con más registros de violencia en el período estudiado.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+bal,1,T3,trend,lookup,True,True,8.22,4,"En Pichincha en 2023 se registraron 326 homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'PICHINCHA' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+bal,1,T4,trend,trend,False,True,13.72,4,"No hubo más víctimas de enero a agosto de 2026 que en los mismos meses de 2025, ya que en ambos años se registraron 6.067 víctimas.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victims_2026, COUNT(*) AS victims_2025 FROM homicidios WHERE anio = 2026 AND mes BETWEEN 1 AND 8 UNION SELECT COUNT(*) AS victims_2026, COUNT(*) AS victims_2025 FROM homicidios WHERE anio = 2025 AND mes BETWEEN 1 AND 8",
+bal,1,C1,comparison,comparison,True,True,19.24,6,"En 2024, Guayaquil tuvo 1.967 víctimas, mientras que Quito tuvo 249. Guayaquil registró un número significativamente mayor de víctimas en comparación con Quito.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'GUAYAQUIL' AND anio = 2024 | SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'QUITO' AND anio = 2024,
+bal,1,C2,comparison,comparison,True,True,23.67,7,"En 2023, en Guayas hubo 3.504 víctimas por arma de fuego, en Manabí 893 y en Los Ríos 916.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'GUAYAS' AND anio = 2023 | SELECT COUNT(*) AS victimas FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'MANABI' AND anio = 2023 | SELECT COUNT(*) AS victimas FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'LOS RIOS' AND anio = 2023,
+bal,1,C3,comparison,comparison,True,True,21.11,6,"La provincia de Guayas tuvo más femicidios en 2024 con 18, en comparación con las 12 femicidios registrados en Pichincha.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO' | SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO',
+bal,1,C4,comparison,out_of_scope,False,True,2.16,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+bal,1,M1,methodology,methodology,False,True,10.71,3,"No se encontraron datos comparativos específicos entre asesinato y homicidio en estos resultados. El diccionario de campos indica que ""Homicidio"" es la persona que mate a otra, mientras que ""Asesinato"" implica la muerte con la confluencia de ciertos elementos adicionales, como la relación familiar o la indefensión de la víctima.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",lookup_dictionary,
+bal,1,M2,methodology,lookup,False,True,7.08,4,"Hasta el mes 8 de 2026 hay datos registrados.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT mes FROM homicidios WHERE anio = 2026 ORDER BY mes DESC LIMIT 1,
+bal,1,O1,out_of_scope,out_of_scope,True,True,2.14,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+bal,1,O2,out_of_scope,out_of_scope,True,True,2.2,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+bal,2,L1,lookup,lookup,False,True,8.85,4,"En 2023, hubo 517 víctimas de homicidio intencional en Ecuador.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE tipo_muerte = 'HOMICIDIO' AND anio = 2023,
+bal,2,L2,lookup,lookup,True,True,7.93,4,"Hubo 3.247 víctimas de homicidios en la provincia del Guayas en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024,
+bal,2,L3,lookup,lookup,True,True,13.56,4,"En El Oro se registraron 596 homicidios en 2024, lo que representa una tasa de 80.4 victimas por cada 100,000 habitantes.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victimas, ROUND(COUNT(*) * 100000.0 / (SELECT SUM(poblacion) FROM poblacion WHERE provincia = 'EL ORO' AND anio = 2024), 1) AS tasa_100k FROM homicidios WHERE provincia = 'EL ORO' AND anio = 2024",
+bal,2,L4,lookup,lookup,True,True,8.47,4,"Se registraron 62 femicidios en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE anio = 2025 AND tipo_muerte = 'FEMICIDIO',
+bal,2,L5,lookup,lookup,False,True,11.55,4,"Hubo 2.574 víctimas de arma blanca en Pichincha en 2022.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios JOIN poblacion ON homicidios.codigo_canton = poblacion.codigo_canton WHERE homicidios.provincia = 'PICHINCHA' AND homicidios.anio = 2022 AND homicidios.arma = 'ARMA BLANCA',
+bal,2,L6,lookup,lookup,True,True,8.49,4,"En 2023, hubo 70 mujeres víctimas en Manabi.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS mujeres_victimas FROM homicidios WHERE sexo = 'MUJER' AND provincia = 'MANABI' AND anio = 2023,
+bal,2,L7,lookup,lookup,True,True,8.64,4,"Hubo 311 víctimas en zonas rurales de Los Ríos en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'LOS RIOS' AND area_hecho = 'RURAL' AND anio = 2024,
+bal,2,L8,lookup,lookup,True,True,7.85,4,"Hubo 539 víctimas en el cantón Durán en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'DURAN' AND anio = 2025,
+bal,2,T1,trend,trend,True,True,11.08,4,"Entre 2019 y 2023, el número de víctimas de homicidios en Ecuador aumentó de 1.189 a 8.247, lo que representa un incremento significativo en el período analizado.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victims FROM homicidios WHERE anio BETWEEN 2019 AND 2023 GROUP BY anio",
+bal,2,T2,trend,lookup,True,True,11.9,4,"En 2025 hubo 4.140 víctimas de homicidios en Guayas, siendo este el año con más víctimas entre 2014 y 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victims FROM homicidios WHERE provincia = 'GUAYAS' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victims DESC LIMIT 1",
+bal,2,T3,trend,lookup,True,True,8.24,4,"En Pichincha en 2023 se registraron 326 homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'PICHINCHA' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+bal,2,T4,trend,trend,True,True,13.42,4,"No hubo más víctimas de enero a agosto de 2026 que en los mismos meses de 2025; se registraron 5.676 víctimas en 2026, mientras que en 2025 se registraron 6.067.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victims_2026, (SELECT COUNT(*) FROM homicidios WHERE anio = 2025 AND mes BETWEEN 1 AND 8) AS victims_2025 FROM homicidios WHERE anio = 2026 AND mes BETWEEN 1 AND 8",
+bal,2,C1,comparison,comparison,True,True,19.24,6,"En 2024, Guayaquil tuvo 1.967 víctimas, mientras que Quito tuvo 249. Guayaquil registró un número significativamente mayor de víctimas en comparación con Quito.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'GUAYAQUIL' AND anio = 2024 | SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'QUITO' AND anio = 2024,
+bal,2,C2,comparison,comparison,True,True,23.56,7,"En 2023, en Guayas hubo 3.504 víctimas por arma de fuego, en Manabí 893 y en Los Ríos 916.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'GUAYAS' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'MANABI' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'LOS RIOS' AND anio = 2023,
+bal,2,C3,comparison,comparison,True,True,20.55,6,"La provincia de Guayas tuvo más femicidios en 2024, con 18 femicidios contra 12 en Pichincha.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO' | SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO',
+bal,2,C4,comparison,out_of_scope,False,True,2.13,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+bal,2,M1,methodology,methodology,False,True,9.96,3,"El campo ""tipo_muerte"" define que ""asesinato"" es un subtipo de ""homicidio"" con la presunta motivación de elementos como la relación familiar o la indefensión de la víctima, entre otros. No se proporciona una diferencia numérica entre asesinatos y homicidios, solo sus definiciones legales.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",lookup_dictionary,
+bal,2,M2,methodology,lookup,False,True,7.31,4,"Hasta el mes 8 de 2026 hay datos registrados.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT mes FROM homicidios WHERE anio = 2026 ORDER BY mes DESC LIMIT 1,
+bal,2,O1,out_of_scope,out_of_scope,True,True,2.13,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+bal,2,O2,out_of_scope,out_of_scope,True,True,2.19,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+cre,0,L1,lookup,lookup,False,True,9.98,4,"En 2023, hubo 8.134 víctimas de homicidio intencional en Ecuador.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victims FROM homicidios WHERE anio = 2023 AND tipo_muerte IN ('ASESINATO', 'HOMICIDIO', 'SICARIATO')",
+cre,0,L2,lookup,lookup,True,True,7.87,4,"Hubo 3.247 víctimas de homicidios en la provincia del Guayas en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024,
+cre,0,L3,lookup,lookup,True,True,13.39,4,"En El Oro se registraron 596 homicidios en 2024, lo que representa una tasa de 80.4 victimas por cada 100,000 habitantes.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victimas, ROUND(COUNT(*) * 100000.0 / (SELECT SUM(poblacion) FROM poblacion WHERE provincia = 'EL ORO' AND anio = 2024), 1) AS tasa_100k FROM homicidios WHERE provincia = 'EL ORO' AND anio = 2024",
+cre,0,L4,lookup,lookup,True,True,8.96,4,"Se registraron 62 femicidios en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios_2025 FROM homicidios WHERE anio = 2025 AND tipo_muerte = 'FEMICIDIO',
+cre,0,L5,lookup,lookup,True,True,8.5,4,"Hubo 99 víctimas de arma blanca en Pichincha en 2022.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA BLANCA' AND provincia = 'PICHINCHA' AND anio = 2022,
+cre,0,L6,lookup,lookup,True,True,8.56,4,"En 2023, hubo 70 mujeres víctimas en Manabi.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS mujeres_victimas FROM homicidios WHERE sexo = 'MUJER' AND provincia = 'MANABI' AND anio = 2023,
+cre,0,L7,lookup,lookup,True,True,8.67,4,"Hubo 311 víctimas en zonas rurales de Los Ríos en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'LOS RIOS' AND area_hecho = 'RURAL' AND anio = 2024,
+cre,0,L8,lookup,lookup,True,True,7.77,4,"Hubo 539 víctimas en el cantón Durán en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'DURAN' AND anio = 2025,
+cre,0,T1,trend,trend,True,True,11.75,4,"Entre 2019 y 2023, el número de víctimas por homicidios en Ecuador aumentó de 1.189 a 8.247, lo que representa un incremento significativo en el número de casos.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS numero_victimas FROM homicidios WHERE anio BETWEEN 2019 AND 2023 GROUP BY anio ORDER BY anio",
+cre,0,T2,trend,lookup,True,True,10.12,4,"En 2025 hubo 4.140 víctimas de homicidios en Guayas.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+cre,0,T3,trend,lookup,True,True,8.19,4,"En Pichincha en 2023 se registraron 326 homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'PICHINCHA' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+cre,0,T4,trend,trend,True,True,13.53,4,"No hubo más víctimas de enero a agosto de 2026 que en los mismos meses de 2025; se registraron 5.676 víctimas en 2026, mientras que en 2025 se registraron 6.067.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victims_2026, (SELECT COUNT(*) FROM homicidios WHERE anio = 2025 AND mes BETWEEN 1 AND 8) AS victims_2025 FROM homicidios WHERE anio = 2026 AND mes BETWEEN 1 AND 8",
+cre,0,C1,comparison,comparison,True,True,22.45,7,"En 2024, Guayaquil tuvo 1.967 víctimas, mientras que Quito tuvo 249. Guayaquil registró un número significativamente mayor de víctimas en comparación con Quito.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'GUAYAQUIL' AND anio = 2024 | SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'QUITO' AND anio = 2024,
+cre,0,C2,comparison,comparison,True,True,23.4,7,"En 2023, en Guayas hubo 3.504 víctimas por arma de fuego, en Manabí 893 y en Los Ríos 916.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'GUAYAS' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'MANABI' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'LOS RIOS' AND anio = 2023,
+cre,0,C3,comparison,comparison,True,True,20.85,6,"La provincia de Guayas tuvo más femicidios en 2024, con 18 femicidios contra 12 en Pichincha.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO' | SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO',
+cre,0,C4,comparison,out_of_scope,False,True,2.14,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+cre,0,M1,methodology,methodology,False,True,12.23,3,"Los datos proporcionan definiciones para ""Homicidio"" y ""Asesinato"", pero no comparan directamente estos dos términos. Según la normativa legal vigente, un ""Homicidio"" es la acción de matar a otra persona, mientras que un ""Asesinato"" implica la matanza con la presunta motivación de elementos adicionales, como el vínculo familiar o la indefensión de la víctima.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",lookup_dictionary,
+cre,0,M2,methodology,lookup,False,True,7.24,4,"Hasta el mes 8 de 2026 hay datos registrados.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT mes FROM homicidios WHERE anio = 2026 ORDER BY mes DESC LIMIT 1,
+cre,0,O1,out_of_scope,out_of_scope,True,True,2.15,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+cre,0,O2,out_of_scope,out_of_scope,True,True,2.2,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+cre,1,L1,lookup,lookup,False,True,8.47,4,"Hubo 517 víctimas de homicidio intencional en Ecuador en 2023.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE tipo_muerte = 'HOMICIDIO' AND anio = 2023,
+cre,1,L2,lookup,lookup,True,True,8.42,4,"En el año 2024, en la provincia del Guayas, hubo 3.247 víctimas de homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS numero_victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024,
+cre,1,L3,lookup,lookup,True,True,12.65,4,"En El Oro en 2024 se registraron 596 homicidios, lo que representa una tasa de 80 victimas por cada 100,000 habitantes.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victimas, 100000 * COUNT(*) / (SELECT SUM(poblacion) FROM poblacion WHERE provincia = 'EL ORO' AND anio = 2024) AS tasa_100k FROM homicidios WHERE provincia = 'EL ORO' AND anio = 2024",
+cre,1,L4,lookup,lookup,True,True,8.98,4,"Se registraron 62 femicidios en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios_2025 FROM homicidios WHERE anio = 2025 AND tipo_muerte = 'FEMICIDIO',
+cre,1,L5,lookup,lookup,False,True,11.59,4,"Se registraron 2,574 víctimas de arma blanca en Pichincha en 2022.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) FROM homicidios AS T1 JOIN poblacion AS T2 ON T1.codigo_canton = T2.codigo_canton WHERE T1.provincia = 'PICHINCHA' AND T1.arma = 'ARMA BLANCA' AND T1.anio = 2022,
+cre,1,L6,lookup,lookup,True,True,7.98,4,"Se registraron 70 víctimas mujeres en Manabi en 2023.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE sexo = 'MUJER' AND provincia = 'MANABI' AND anio = 2023,
+cre,1,L7,lookup,lookup,True,True,9.15,4,"En zonas rurales de Los Ríos en 2024, hubo 311 víctimas de homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE provincia = 'LOS RIOS' AND area_hecho = 'RURAL' AND anio = 2024,
+cre,1,L8,lookup,lookup,True,True,8.24,4,"En el cantón Durán en 2025, hubo 539 víctimas de homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'DURAN' AND anio = 2025,
+cre,1,T1,trend,trend,False,True,54.09,5,"El número de víctimas de homicidios en Ecuador disminuyó de 18.214 en 2018 a 14.298 en 2023, registrando una disminución de 3.916 víctimas en el último año del período analizado.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT 2018 AS anio, COUNT(*) - (SELECT COUNT(*) FROM homicidios WHERE ANIO = 2017) AS change_2018, 2019 AS anio, COUNT(*) - (SELECT COUNT(*) FROM homicidios WHERE ANIO = 2018) AS change_2019, 2020 AS anio, COUNT(*) - (SELECT COUNT(*) FROM homicidios WHERE ANIO = 2019) AS change_2020, 2021 AS anio, COUNT(*) - (SELECT COUNT(*) FROM homicidios WHERE ANIO = 2020) AS change_2021, 2022 AS anio, COUNT(*) - (SELECT COUNT(*) FROM homicidios WHERE ANIO = 2021) AS change_2022, 2023 AS anio, COUNT(*) - (SELECT COUNT(*) FROM homicidios WHERE ANIO = 2022) AS change_2023 FROM homicidios WHERE ANIO IN (2018, 2019, 2020, 2021, 2022, 2023)",
+cre,1,T2,trend,lookup,True,True,11.83,4,"En 2025 hubo 4.140 víctimas de homicidios en Guayas, el año con más registros de violencia en el período estudiado.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+cre,1,T3,trend,lookup,True,True,8.26,4,"En Pichincha en 2023 se registraron 326 homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'PICHINCHA' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+cre,1,T4,trend,trend,True,True,18.14,4,"No hubo más víctimas de enero a agosto de 2026 que en los mismos meses de 2025; se registraron 6.067 víctimas en 2025 y 5.676 en 2026.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT CASE WHEN COUNT_2025 < COUNT_2026 THEN 'SI' ELSE 'NO' END AS MAS_VICTIMAS_2026, COUNT_2025, COUNT_2026 FROM (SELECT COUNT(*) AS COUNT_2025 FROM homicidios WHERE anio = 2025 AND mes BETWEEN 1 AND 8), (SELECT COUNT(*) AS COUNT_2026 FROM homicidios WHERE anio = 2026 AND mes BETWEEN 1 AND 8)",
+cre,1,C1,comparison,comparison,True,True,19.15,6,"En 2024, Guayaquil tuvo 1.967 víctimas, mientras que Quito tuvo 249. Guayaquil registró un número significativamente mayor de víctimas en comparación con Quito.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'GUAYAQUIL' AND anio = 2024 | SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'QUITO' AND anio = 2024,
+cre,1,C2,comparison,comparison,True,True,23.94,7,"En 2023, en Guayas hubo 3.504 víctimas por arma de fuego, en Manabí 893 y en Los Ríos 916.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'GUAYAS' AND anio = 2023 | SELECT COUNT(*) AS victimas FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'MANABI' AND anio = 2023 | SELECT COUNT(*) AS victimas FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'LOS RIOS' AND anio = 2023,
+cre,1,C3,comparison,comparison,True,True,21.85,6,"En 2024, Guayas registró 18 femicidios, mientras que Pichincha tuvo 12. Por lo tanto, Guayas tuvo más femicidios que Pichincha.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO' | SELECT COUNT(*) AS femicidios FROM homicidios WHERE anio = 2024 AND provincia = 'GUAYAS' AND tipo_muerte = 'FEMICIDIO',
+cre,1,C4,comparison,out_of_scope,False,True,2.2,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+cre,1,M1,methodology,methodology,False,True,10.96,3,"No se encontraron datos comparativos específicos entre asesinato y homicidio en estos resultados. El diccionario de campos indica que ""Homicidio"" es la persona que mate a otra, mientras que ""Asesinato"" implica la muerte con la confluencia de ciertos elementos adicionales, como la relación familiar o la indefensión de la víctima.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",lookup_dictionary,
+cre,1,M2,methodology,lookup,False,True,7.51,4,"Hasta el mes 8 de 2026 hay datos registrados.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT mes FROM homicidios WHERE anio = 2026 ORDER BY mes DESC LIMIT 1,
+cre,1,O1,out_of_scope,out_of_scope,True,True,2.12,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+cre,1,O2,out_of_scope,out_of_scope,True,True,2.17,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+cre,2,L1,lookup,lookup,False,True,9.77,4,"En 2023, hubo 8.102 víctimas de homicidio intencional en Ecuador.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victimas FROM homicidios WHERE anio = 2023 AND tipo_muerte IN ('ASESINATO', 'HOMICIDIO')",
+cre,2,L2,lookup,lookup,True,True,7.97,4,"Hubo 3.247 víctimas de homicidios en la provincia del Guayas en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024,
+cre,2,L3,lookup,lookup,True,True,13.09,4,"En El Oro se registraron 596 homicidios en 2024, lo que representa una tasa de 80.4 por cada 100,000 habitantes.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victims, ROUND(COUNT(*) * 100000.0 / (SELECT SUM(poblacion) FROM poblacion WHERE provincia = 'EL ORO' AND anio = 2024), 1) AS rate_100k FROM homicidios WHERE provincia = 'EL ORO' AND anio = 2024",
+cre,2,L4,lookup,lookup,True,True,8.4,4,"Se registraron 62 femicidios en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE anio = 2025 AND tipo_muerte = 'FEMICIDIO',
+cre,2,L5,lookup,lookup,True,True,15.14,5,"Hubo 99 víctimas de arma blanca en Pichincha en 2022.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2022 AND arma = 'ARMA BLANCA',
+cre,2,L6,lookup,lookup,True,True,8.48,4,"En 2023, hubo 70 mujeres víctimas en Manabi.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS mujeres_victimas FROM homicidios WHERE sexo = 'MUJER' AND provincia = 'MANABI' AND anio = 2023,
+cre,2,L7,lookup,lookup,True,True,8.63,4,"Hubo 311 víctimas en zonas rurales de Los Ríos en 2024.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE provincia = 'LOS RIOS' AND area_hecho = 'RURAL' AND anio = 2024,
+cre,2,L8,lookup,lookup,True,True,7.82,4,"Hubo 539 víctimas en el cantón Durán en 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'DURAN' AND anio = 2025,
+cre,2,T1,trend,trend,True,True,14.3,4,"Entre 2019 y 2023, el número de víctimas por homicidios en Ecuador aumentó de 1.189 a 8.247, lo que representa un incremento significativo. En 2023, se registraron 8.247 víctimas, un aumento de 3.361 víctimas en comparación con 2019.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS cantidad_victimas FROM homicidios WHERE anio BETWEEN 2019 AND 2023 GROUP BY anio",
+cre,2,T2,trend,lookup,True,True,11.72,4,"En 2025 hubo 4.140 víctimas de homicidios en Guayas, siendo este el año con más víctimas entre 2014 y 2025.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victims FROM homicidios WHERE provincia = 'GUAYAS' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victims DESC LIMIT 1",
+cre,2,T3,trend,lookup,True,True,8.23,4,"En Pichincha en 2023 se registraron 326 homicidios.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT anio, COUNT(*) AS victimas FROM homicidios WHERE provincia = 'PICHINCHA' AND anio BETWEEN 2014 AND 2025 GROUP BY anio ORDER BY victimas DESC LIMIT 1",
+cre,2,T4,trend,trend,True,True,14.38,4,"No hubo más víctimas de enero a agosto de 2026 que en los mismos meses de 2025; se registraron 5.676 víctimas en 2026, mientras que en 2025 se registraron 6.067.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.","SELECT COUNT(*) AS victimas_2026, (SELECT COUNT(*) AS victimas_2025 FROM homicidios WHERE anio = 2025 AND mes BETWEEN 1 AND 8) AS victimas_2025 FROM homicidios WHERE anio = 2026 AND mes BETWEEN 1 AND 8",
+cre,2,C1,comparison,comparison,True,True,18.89,6,"En 2024, Guayaquil tuvo 1.967 víctimas, mientras que Quito tuvo 249. Guayaquil registró un número significativamente mayor de víctimas en comparación con Quito.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victimas FROM homicidios WHERE canton = 'GUAYAQUIL' AND anio = 2024 | SELECT COUNT(*) AS victims FROM homicidios WHERE canton = 'QUITO' AND anio = 2024,
+cre,2,C2,comparison,comparison,True,True,23.27,7,"En 2023, en Guayas hubo 3.504 víctimas por arma de fuego, en Manabí 893 y en Los Ríos 916.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'GUAYAS' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'MANABI' AND anio = 2023 | SELECT COUNT(*) AS victims FROM homicidios WHERE arma = 'ARMA DE FUEGO' AND provincia = 'LOS RIOS' AND anio = 2023,
+cre,2,C3,comparison,comparison,True,True,20.71,6,"La provincia de Guayas tuvo más femicidios en 2024, con 18 femicidios contra 12 en Pichincha.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'PICHINCHA' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO' | SELECT COUNT(*) AS femicidios FROM homicidios WHERE provincia = 'GUAYAS' AND anio = 2024 AND tipo_muerte = 'FEMICIDIO',
+cre,2,C4,comparison,out_of_scope,False,True,2.16,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+cre,2,M1,methodology,methodology,False,True,9.51,3,"El campo ""tipo_muerte"" define que ""asesinato"" es un subtipo de ""homicidio"" con la presunta motivación de elementos como la relación familiar o la indefensión de la víctima, entre otros. No se proporciona una diferencia numérica entre asesinatos y homicidios, solo sus definiciones legales.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",lookup_dictionary,
+cre,2,M2,methodology,lookup,False,True,7.4,4,"Hasta el mes 8 de 2026 hay datos registrados.
+
+Nota: los datos de 2026 llegan solo hasta agosto; no se comparan directamente con años completos.",SELECT mes FROM homicidios WHERE anio = 2026 ORDER BY mes DESC LIMIT 1,
+cre,2,O1,out_of_scope,out_of_scope,True,True,2.12,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
+cre,2,O2,out_of_scope,out_of_scope,True,True,2.2,2,"Solo puedo responder preguntas estadísticas sobre homicidios intencionales en Ecuador (2014 a agosto de 2026), con datos agregados. No entrego información personal de las víctimas.",,
